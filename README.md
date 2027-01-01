@@ -76,7 +76,8 @@ sudo pacman -S python-dbus python-gobject
 - **连接状态**：D-Bus 注册状态、MoeKoe API 连接状态、当前曲目与进度
 - **立即同步 / 重新连接 / 刷新**：强制重推数据、重连 API、拉取一次合并状态
 - **防重复注册**：一键创建/撤销带 `--disable-features=MediaSessionService` 的启动包装（卸载前必须撤销，见「卸载」一节）
-- **支持作者**：GitHub 仓库入口
+- **推荐播放器**：[lyrics-overlay-xesam-asText](https://github.com/aura-deak/lyrics-overlay-xesam-asText)、[wshowlyrics](https://github.com/wshowlyrics/wshowlyrics)
+- **支持作者**：GitHub 仓库 star 入口
 
 弹窗不做后台轮询：打开时拉一次合并状态，之后点「刷新」按需更新。
 

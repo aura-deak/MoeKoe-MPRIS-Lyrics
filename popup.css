@@ -354,15 +354,39 @@ footer .primary:hover {
   white-space: nowrap;
 }
 
-/* 右侧边栏：防重复注册 + GitHub 竖排，支持作者弹性拉伸以对齐左栏底部 */
+/* 右侧边栏：三个区块竖排，弹性拉伸以对齐左栏底部 */
 .col-side {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.col-side > .star {
+.col-side > .duo {
   flex: 1;
+}
+
+/* 推荐播放器区块：标题 + 列表，纵向均匀分布 */
+.duo.rec .rec-list {
+  flex: 1;
+  justify-content: space-evenly;
+}
+
+.rec-list {
+  margin: 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rec-list a {
+  color: var(--accent-deep);
+  text-decoration: none;
+}
+
+.rec-list a:hover {
+  text-decoration: underline;
 }
 
 .col-side > section + section {
@@ -373,14 +397,18 @@ footer .primary:hover {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  height: 100%;
   margin: 0;
 }
 
 .duo .tip {
   margin: 0;
   font-size: 10.5px;
+}
+
+/* star 区块：按钮在卡片内垂直居中，撑满剩余空间 */
+.duo.star .duo-btn.github {
   flex: 1;
+  justify-content: center;
 }
 
 .duo .tip code {
