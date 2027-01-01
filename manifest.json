@@ -9,7 +9,7 @@
     "name": "chen-shuhan",
     "url": "https://github.com/MoeKoeMusic/MoeKoeMusic"
   },
-  "description": "在 Linux 上为 MoeKoe Music 注册 MPRIS2 D-Bus 播放器接口（org.mpris.MediaPlayer2.MoeKoeMusic），把当前曲目与播放状态暴露给桌面组件，并桥接播放控制指令。",
+  "description": "在 Linux 上注册 MPRIS2 D-Bus，新增歌词传输、接管播放控制",
   "permissions": [
     "storage"
   ],
