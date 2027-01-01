@@ -130,9 +130,17 @@ class FakeWebSocket {
 
 /* ---------------- 桩：Electron preload ---------------- */
 
+// MoeKoe 1.7.2+ 通过 preload 注入的 API 端点查询接口；
+// 返回值模拟用户自定义了端口与路径的场景，验证桥接页没有写死默认地址
+const MOCK_ENDPOINT = {
+  http: 'http://127.0.0.1:6531',
+  ws: 'ws://127.0.0.1:6531/custom-ws'
+};
+
 global.window = globalThis;
 window.electron = { platform: 'linux' };
 window.electronAPI = {
+  getApiModeUrl: async () => MOCK_ENDPOINT,
   nativeHost: {
     getStatus: async (hostId) => ({
       success: true,

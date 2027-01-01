@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "MoeKoe MPRIS (Linux)",
   "plugin_id": "moekoe-mpris",
-  "version": "3.0.0",
-  "minversion": "1.6.6",
+  "version": "3.0.1",
+  "minversion": "1.7.2",
   "moekoe": true,
   "author": {
     "name": "chen-shuhan",
@@ -14,7 +14,8 @@
     "storage"
   ],
   "moekoe_permissions": [
-    "moekoe:nativeHost"
+    "moekoe:nativeHost",
+    "apiMode"
   ],
   "moekoe_native_hosts": [
     {

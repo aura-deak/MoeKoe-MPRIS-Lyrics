@@ -216,7 +216,7 @@ function render() {
   } else if (live.bridgeAlive === false) {
     setStateText($('ws-state'), '桥接页未运行（等待自动重连）', 'bad');
   } else if (live.ws && live.ws.connected) {
-    setStateText($('ws-state'), '已连接 127.0.0.1:6520', 'ok');
+    setStateText($('ws-state'), '已连接 ' + ((live.ws && live.ws.url) || '127.0.0.1:6520/moekoe'), 'ok');
   } else {
     setStateText($('ws-state'), (live.ws && live.ws.error) || '未连接', 'bad');
   }

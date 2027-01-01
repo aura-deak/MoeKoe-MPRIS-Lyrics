@@ -19,7 +19,7 @@
 
 ### 依赖
 
-1. MoeKoe Music **≥ 1.6.6**（`moekoe:nativeHost` 要求）
+1. MoeKoe Music **≥ 1.7.2**（v1.7.2 起 WebSocket 端点改为 `ws://127.0.0.1:6520/moekoe`，插件声明 `moekoe:apiMode` 权限经 `getApiModeUrl()` 动态获取）
 2. Python 3 与 D-Bus 绑定：
 
 ```bash
@@ -31,7 +31,7 @@ sudo dnf install python3-dbus python3-gobject
 sudo pacman -S python-dbus python-gobject
 ```
 
-3. MoeKoe 设置 → 开启 **API 模式**（插件通过 `ws://127.0.0.1:6520` 取数据）
+3. MoeKoe 设置 → 「API 模式」选**「自动决定」或「始终开启」**（插件声明了 `apiMode` 权限，「自动决定」下 API 服务会自动启动；默认地址 `ws://127.0.0.1:6520/moekoe`，插件动态获取，不写死）
 
 
 ### zip 安装
@@ -117,7 +117,7 @@ sudo pacman -S python-dbus python-gobject
 
 ```text
 MoeKoe Music (Electron)
-  ├─ WebSocket API  ws://127.0.0.1:6520     ← 需在设置中开启「API 模式」
+  ├─ WebSocket API  ws://127.0.0.1:6520/moekoe  ← 需「API 模式」非「始终关闭」
   │      │  lyrics（曲目 + 进度） / playerState
   │      ▼
   │  native-bridge.html/js（插件隐藏桥接页）
@@ -205,10 +205,11 @@ python3 tests/test_e2e.py          # 端到端：WS 消息 → 桥接页 → 本
 
 | 项目 | 结论 | 说明 |
 | --- | --- | --- |
-| `networkAccess` | 仅本机 | `ws://127.0.0.1:6520` 与会话 D-Bus，不访问公网 |
+| `networkAccess` | 仅本机 | `ws://127.0.0.1:6520/moekoe` 与会话 D-Bus，不访问公网（Bilibili 翻译兜底除外，见下文） |
 | `fileAccess` | 无 | 不读写用户文件 |
 | `binaryContent` | 无 | `bin/mpris-host` 是带 shebang 的 Python 文本脚本 |
 | `moekoe:nativeHost` | 有 | 插件核心能力，已在 `moekoe_permissions` 声明 |
+| `apiMode` | 有 | 向客户端申请 API 模式端点（`getApiModeUrl()`），声明后「自动决定」模式下 API 服务自动启动 |
 
 ## License
 

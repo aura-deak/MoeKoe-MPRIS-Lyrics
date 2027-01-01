@@ -14,7 +14,12 @@
   'use strict';
 
   var HOST_ID = 'mpris-host';
-  var WS_URL = 'ws://127.0.0.1:6520';
+  // 1.7.2 起 WS 服务挂在 /moekoe 路径下，端口/路径由用户 apiModeConfig 决定，
+  // 官方要求不要写死地址：优先经 electronAPI.getApiModeUrl() 动态获取，
+  // 取不到时回退默认值（getApiModeUrl 仅在 API 模式关闭时返回 null，
+  // 而关闭状态下本插件声明了 apiMode 权限根本不会被加载，故默认值只是兜底）。
+  var WS_URL_DEFAULT = 'ws://127.0.0.1:6520/moekoe';
+  var WS_URL = WS_URL_DEFAULT;
   var PROTOCOL = 1;
   var RECONNECT_DELAY = 1000;
   var POSITION_INTERVAL = 500;    // 位置上报最小间隔（毫秒）
@@ -588,42 +593,67 @@ function extractLyricsMeta(data, song) {
   var socket = null;
   var reconnectTimer = null;
 
+  /**
+   * 经 preload 注入的 electronAPI.getApiModeUrl() 取真实 WS 端点
+   * （1.7.2+ 提供）。返回 { http, ws } 或 null；不可用时保持默认地址。
+   */
+  function resolveWsUrl() {
+    if (!window.electronAPI || typeof window.electronAPI.getApiModeUrl !== 'function') {
+      return Promise.resolve(false);
+    }
+    return window.electronAPI
+      .getApiModeUrl()
+      .then(function (endpoint) {
+        if (endpoint && endpoint.ws) {
+          WS_URL = String(endpoint.ws);
+          return true;
+        }
+        return false;
+      })
+      .catch(function () {
+        return false;
+      });
+  }
+
   function connect() {
     clearTimeout(reconnectTimer);
-    try {
-      socket = new WebSocket(WS_URL);
-    } catch (error) {
-      state.wsLastError = error.message || String(error);
-      scheduleReconnect();
-      return;
-    }
-
-    socket.onopen = function () {
-      state.wsConnected = true;
-      state.wsLastError = '';
-      pushStatus(true);  // 重连成功，立刻让宿主/弹窗看到真实现状
-    };
-
-    socket.onmessage = function (event) {
-      var message;
+    // 端点可能被用户改过（改 apiModeConfig 需重启 MoeKoe，桥接页会重建并重新解析）
+    resolveWsUrl().then(function () {
       try {
-        message = JSON.parse(event.data);
+        socket = new WebSocket(WS_URL);
       } catch (error) {
+        state.wsLastError = error.message || String(error);
+        scheduleReconnect();
         return;
       }
-      if (message && message.type === 'lyrics') handleLyrics(message.data || {});
-      else if (message && message.type === 'playerState') handlePlayerState(message.data || {});
-    };
 
-    socket.onerror = function () {
-      state.wsLastError = 'MoeKoe WebSocket 连接失败（请确认已在设置中开启 API 模式）';
-    };
+      socket.onopen = function () {
+        state.wsConnected = true;
+        state.wsLastError = '';
+        pushStatus(true);  // 重连成功，立刻让宿主/弹窗看到真实现状
+      };
 
-    socket.onclose = function () {
-      state.wsConnected = false;
-      pushStatus(true);  // 断开后立刻反映状态
-      scheduleReconnect();
-    };
+      socket.onmessage = function (event) {
+        var message;
+        try {
+          message = JSON.parse(event.data);
+        } catch (error) {
+          return;
+        }
+        if (message && message.type === 'lyrics') handleLyrics(message.data || {});
+        else if (message && message.type === 'playerState') handlePlayerState(message.data || {});
+      };
+
+      socket.onerror = function () {
+        state.wsLastError = 'MoeKoe WebSocket 连接失败（' + WS_URL + '；请确认 API 模式已开启，修改 API 设置后需重启 MoeKoe）';
+      };
+
+      socket.onclose = function () {
+        state.wsConnected = false;
+        pushStatus(true);  // 断开后立刻反映状态
+        scheduleReconnect();
+      };
+    });
   }
 
   function scheduleReconnect() {

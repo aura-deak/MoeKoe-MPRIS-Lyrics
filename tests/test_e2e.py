@@ -315,6 +315,8 @@ def run():
     check(status is not None, "弹窗可查询合并状态")
     if status:
         check(status.get("ws", {}).get("connected") is True, "WS 已连接")
+        check(status.get("ws", {}).get("url") == "ws://127.0.0.1:6531/custom-ws",
+              "WS 端点取自 getApiModeUrl（不写死默认地址）")
         check(status.get("hostReady") is True, "本地程序 ready")
         check(status.get("track", {}).get("title") == "うぉーたーりょー", "曲目回传正确")
         check(bool(status.get("host", {}).get("authorized")) is True, "授权状态回传")
